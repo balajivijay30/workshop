@@ -1,11 +1,620 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Futuristic 3D Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #050816;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    canvas#bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -2;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at top right, rgba(0,255,255,0.12), transparent 30%),
+        radial-gradient(circle at bottom left, rgba(140,0,255,0.15), transparent 30%);
+      z-index: -1;
+    }
+
+    nav {
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 8%;
+      backdrop-filter: blur(15px);
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      z-index: 1000;
+    }
+
+    nav h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.7rem;
+      color: cyan;
+      letter-spacing: 2px;
+    }
+
+    nav ul {
+      display: flex;
+      gap: 30px;
+      list-style: none;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: white;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    nav ul li a:hover {
+      color: cyan;
+    }
+
+    section {
+      min-height: 100vh;
+      padding: 120px 10%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 60px;
+      flex-wrap: wrap;
+    }
+
+    .hero-text {
+      flex: 1;
+    }
+
+    .hero-text h2 {
+      font-size: 1.2rem;
+      color: cyan;
+      margin-bottom: 15px;
+      letter-spacing: 2px;
+    }
+
+    .hero-text h1 {
+      font-size: 5rem;
+      line-height: 1;
+      margin-bottom: 20px;
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(90deg, cyan, #7a5cff, white);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text p {
+      max-width: 600px;
+      opacity: 0.8;
+      line-height: 1.8;
+      margin-bottom: 35px;
+    }
+
+    .btns {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 15px 30px;
+      border-radius: 50px;
+      text-decoration: none;
+      color: white;
+      transition: 0.3s ease;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 20px rgba(0,255,255,0.15);
+    }
+
+    .btn:hover {
+      transform: translateY(-5px) scale(1.03);
+      background: cyan;
+      color: black;
+      box-shadow: 0 0 30px cyan;
+    }
+
+    .hero-card {
+      width: 350px;
+      height: 420px;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease;
+      box-shadow: 0 0 40px rgba(0,255,255,0.2);
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      width: 250px;
+      height: 250px;
+      background: cyan;
+      filter: blur(120px);
+      opacity: 0.3;
+      top: -100px;
+      right: -100px;
+    }
+
+    .card-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: translateZ(60px);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .profile-circle {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, cyan, #7a5cff);
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      font-weight: bold;
+      font-family: 'Orbitron', sans-serif;
+      box-shadow: 0 0 30px cyan;
+    }
+
+    .card-content h3 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    .card-content span {
+      color: cyan;
+      margin-bottom: 15px;
+    }
+
+    .glass-section {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      backdrop-filter: blur(18px);
+      border-radius: 30px;
+      padding: 50px;
+      box-shadow: 0 0 30px rgba(255,255,255,0.05);
+    }
+
+    .section-title {
+      font-size: 3rem;
+      margin-bottom: 40px;
+      font-family: 'Orbitron', sans-serif;
+      color: cyan;
+      text-align: center;
+    }
+
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+
+    .project-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 25px;
+      padding: 30px;
+      transition: 0.4s;
+      border: 1px solid rgba(255,255,255,0.08);
+      transform-style: preserve-3d;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      background: rgba(0,255,255,0.2);
+      border-radius: 50%;
+      filter: blur(80px);
+      top: -50px;
+      right: -50px;
+    }
+
+    .project-card:hover {
+      transform: translateY(-15px) rotateX(5deg) rotateY(-5deg);
+      box-shadow: 0 20px 40px rgba(0,255,255,0.15);
+    }
+
+    .project-card h3 {
+      margin-bottom: 15px;
+      color: cyan;
+      position: relative;
+      z-index: 2;
+    }
+
+    .project-card p {
+      opacity: 0.8;
+      line-height: 1.7;
+      position: relative;
+      z-index: 2;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    .skill {
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: 0.3s;
+      font-weight: 600;
+    }
+
+    .skill:hover {
+      transform: scale(1.08);
+      background: cyan;
+      color: black;
+      box-shadow: 0 0 25px cyan;
+    }
+
+    .contact-box {
+      text-align: center;
+    }
+
+    .contact-box h2 {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      color: cyan;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .contact-box p {
+      opacity: 0.8;
+      margin-bottom: 30px;
+    }
+
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .socials a {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: white;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      transition: 0.3s;
+      font-size: 1.2rem;
+    }
+
+    .socials a:hover {
+      transform: translateY(-8px) scale(1.1);
+      background: cyan;
+      color: black;
+      box-shadow: 0 0 20px cyan;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      opacity: 0.6;
+      font-size: 0.9rem;
+    }
+
+    @media(max-width: 900px) {
+      .hero {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .hero-text h1 {
+        font-size: 3.5rem;
+      }
+
+      nav ul {
+        display: none;
+      }
+
+      .btns {
+        justify-content: center;
+      }
+
+      .glass-section {
+        padding: 30px;
+      }
+    }
+  </style>
 </head>
 <body>
-    <h1>Workshop</h1>
+
+  <canvas id="bg"></canvas>
+  <div class="overlay"></div>
+
+  <nav>
+    <h1>BV</h1>
+
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="home">
+    <div class="hero">
+
+      <div class="hero-text">
+        <h2>FUTURISTIC DIGITAL EXPERIENCE</h2>
+        <h1>HI, I'M<br>BALAJI</h1>
+
+        <p>
+          A creative developer building immersive futuristic experiences with high-end UI design, smooth animations, 3D interactions, and modern web technologies.
+        </p>
+
+        <div class="btns">
+          <a href="#projects" class="btn">View Projects</a>
+          <a href="#contact" class="btn">Hire Me</a>
+        </div>
+      </div>
+
+      <div class="hero-card" id="tilt-card">
+        <div class="card-content">
+          <div class="profile-circle">B</div>
+          <h3>Balaji</h3>
+          <span>Frontend Developer</span>
+          <p>
+            Building next-generation web experiences with futuristic UI and immersive interactions.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="glass-section">
+      <h2 class="section-title">PROJECTS</h2>
+
+      <div class="projects">
+
+        <div class="project-card">
+          <h3>AI Meme Generator</h3>
+          <p>
+            An AI-powered meme platform that generates hilarious memes from simple user prompts using modern API integration.
+          </p>
+        </div>
+
+        <div class="project-card">
+          <h3>Weather Forecast</h3>
+          <p>
+            A futuristic weather application with real-time data visualization and immersive UI design.
+          </p>
+        </div>
+
+        <div class="project-card">
+          <h3>Task Scheduler</h3>
+          <p>
+            Smart productivity platform using AI algorithms to optimize schedules and reduce conflicts.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="glass-section">
+      <h2 class="section-title">SKILLS</h2>
+
+      <div class="skills-grid">
+        <div class="skill">HTML</div>
+        <div class="skill">CSS</div>
+        <div class="skill">JavaScript</div>
+        <div class="skill">React</div>
+        <div class="skill">UI/UX Design</div>
+        <div class="skill">Animations</div>
+        <div class="skill">Frontend Dev</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="glass-section contact-box">
+      <h2>LET'S CONNECT</h2>
+
+      <p>
+        Ready to create something futuristic and unique together.
+      </p>
+
+      <div class="socials">
+        <a href="https://www.instagram.com/_balaji_vijay_30?igsh=a21uOGxuaHozazRp">IG</a>
+        <a href="https://www.linkedin.com/in/balaji-vijay-9b0a65244/">LI</a>
+        
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © 2026 Balaji Portfolio • Designed with futuristic vibes.
+  </footer>
+
+  <script>
+
+    // THREE JS BACKGROUND
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(
+      75,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: document.querySelector('#bg'),
+      alpha: true
+    });
+
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    camera.position.setZ(30);
+
+    const geometry = new THREE.TorusGeometry(10, 3, 16, 100);
+
+    const material = new THREE.MeshStandardMaterial({
+      color: 0x00ffff,
+      wireframe: true
+    });
+
+    const torus = new THREE.Mesh(geometry, material);
+    scene.add(torus);
+
+    const pointLight = new THREE.PointLight(0xffffff);
+    pointLight.position.set(20, 20, 20);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+
+    scene.add(pointLight, ambientLight);
+
+    function addStars() {
+      const geometry = new THREE.SphereGeometry(0.2, 24, 24);
+      const material = new THREE.MeshStandardMaterial({ color: 0xffffff });
+
+      const star = new THREE.Mesh(geometry, material);
+
+      const [x, y, z] = Array(3)
+        .fill()
+        .map(() => THREE.MathUtils.randFloatSpread(100));
+
+      star.position.set(x, y, z);
+      scene.add(star);
+    }
+
+    Array(300).fill().forEach(addStars);
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      torus.rotation.x += 0.003;
+      torus.rotation.y += 0.005;
+      torus.rotation.z += 0.002;
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // RESPONSIVE CANVAS
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 3D TILT EFFECT
+
+    const card = document.getElementById('tilt-card');
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+
+      const rotateX = ((y - centerY) / 20) * -1;
+      const rotateY = (x - centerX) / 20;
+
+      card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+
+    // SCROLL ANIMATION
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if(entry.isIntersecting) {
+          entry.target.style.opacity = 1;
+          entry.target.style.transform = 'translateY(0px)';
+        }
+      });
+    }, {
+      threshold: 0.2
+    });
+
+    const hiddenElements = document.querySelectorAll('.project-card, .skill, .glass-section');
+
+    hiddenElements.forEach((el) => {
+      el.style.opacity = 0;
+      el.style.transform = 'translateY(80px)';
+      el.style.transition = 'all 1s ease';
+      observer.observe(el);
+    });
+
+  </script>
+
 </body>
 </html>
